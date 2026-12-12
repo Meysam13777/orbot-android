@@ -1,0 +1,42 @@
+name: Build VPN APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            24
+            25
+
+      - name: Accept Android SDK licenses
+        run: sdkmanager --licenses < <(yes)
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleFullpermFossDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: VPN-APK
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
