@@ -1,3 +1,4 @@
+
 name: Build VPN APK
 
 on:
@@ -26,8 +27,11 @@ jobs:
             24
             25
 
-      - name: Accept Android SDK licenses
-        run: sdkmanager --licenses < <(yes)
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Verify Android SDK
+        run: sdkmanager --version
 
       - name: Build APK
         run: |
